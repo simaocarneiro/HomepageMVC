@@ -6,7 +6,7 @@
 }
 
 <div class="container py-4">
-    <!-- Secção de Perfil -->
+
     <div class="card bg-light border-0 shadow-sm p-4 mb-5">
         <div class="row align-items-center">
             <div class="col-md-8">
@@ -20,9 +20,11 @@
         </div>
     </div>
 
-    <h1 class="mb-3">Meus Projetos</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3"></div>
+        <h1 class="mb-0">Meus Projetos</h1>
+        <a asp-controller="Home" asp-action="Criar" class="btn btn-success">+ Novo Projeto</a>
+    </div>
 
-    <!-- Formulário de Pesquisa (GET) -->
     <form method="get" class="row g-2 mb-4">
         <div class="col-sm-8 col-md-6">
             <input type="text"
@@ -66,10 +68,15 @@
             {
                 <div class="col-md-4 mb-4">
                     <div class="card h-100 shadow-sm p-3">
-                        <div class="card-body">
+                        <div class="card-body d-flex flex-column">
                             <h3 class="card-title h5 font-weight-bold">@projeto.Titulo</h3>
                             <p class="card-text">@projeto.Descricao</p>
-                            <span class="badge bg-primary">@projeto.Tecnologia</span>
+                            <span class="badge bg-primary align-self-start">@projeto.Tecnologia</span>
+
+                            <div class="mt-auto d-flex gap-2">
+                                <a asp-controller="Home" asp-action="Editar" asp-route-id="@projeto.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                                <a asp-controller="Home" asp-action="Apagar" asp-route-id="@projeto.Id" class="btn btn-sm btn-outline-danger">Apagar</a>
+                            </div>
                         </div>
                     </div>
                 </div>

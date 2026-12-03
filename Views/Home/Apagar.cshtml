@@ -1,0 +1,22 @@
+@model HomePageMVC.Models.Projeto
+
+@{
+    ViewData["Title"] = "Apagar Projeto";
+}
+
+<div class="container py-4">
+    <h1 class="mb-3 text-danger">Apagar Projeto</h1>
+    <p class="fs-5">Tem a certeza de que pretendes remover este projeto?</p>
+
+    <div class="card shadow-sm p-4 mb-4 col-md-6">
+        <h3>@Model.Titulo</h3>
+        <p class="mb-2">@Model.Descricao</p>
+        <p class="mb-0"><strong>Tecnologia:</strong> @Model.Tecnologia</p>
+    </div>
+
+    <form asp-action="Apagar" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Confirmar Remoção</button>
+        <a asp-action="Projetos" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>

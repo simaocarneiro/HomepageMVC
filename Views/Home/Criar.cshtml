@@ -1,0 +1,42 @@
+@model HomePageMVC.Models.Projeto
+
+@{
+    ViewData["Title"] = "Criar Projeto";
+}
+
+<div class="container py-4">
+    <h1 class="mb-4">Criar Novo Projeto</h1>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="Criar" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Titulo" class="form-label"></label>
+                    <input asp-for="Titulo" class="form-control" />
+                    <span asp-validation-for="Titulo" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Descricao" class="form-label"></label>
+                    <textarea asp-for="Descricao" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="Descricao" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Tecnologia" class="form-label"></label>
+                    <input asp-for="Tecnologia" class="form-control" />
+                    <span asp-validation-for="Tecnologia" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <a asp-action="Projetos" class="btn btn-secondary ms-2">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
