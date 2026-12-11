@@ -1,6 +1,7 @@
 using HomePageMVC.Data;
 using HomePageMVC.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace HomePageMVC.Controllers.Api
 {
@@ -8,101 +9,96 @@ namespace HomePageMVC.Controllers.Api
     [Route("api/[controller]")]
     public class ProjetosController : ControllerBase
     {
-        [HttpGet]
-        public IActionResult GetTodos()
+        private readonly AppDbContext _context;
+
+        public ProjetosController(AppDbContext context)
         {
-            return Ok(ProjetosStore.Projetos);
+            _context = context;
+        }
+
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<Projeto>>> GetProjetos()
+        {
+            return await _context.Projetos.ToListAsync();
         }
 
         [HttpGet("{id}")]
-        public IActionResult GetPorId(int id)
+        public async Task<ActionResult<Projeto>> GetProjeto(int id)
         {
-            Projeto? encontrado = null;
+           var projeto = await _context.Projetos.FindAsync(id);
 
-            foreach (var projeto in ProjetosStore.Projetos)
-            {
-                if (projeto.Id == id)
-                {
-                    encontrado = projeto;
-                    break;
-                }
-            }
-
-            if (encontrado == null)
-            {
+           if (projeto == null)
+           {
                 return NotFound();
-            }
+           }
 
-            return Ok(encontrado);
+            return projeto;
         }
 
         [HttpPost]
-        public IActionResult Criar([FromBody] Projeto novoProjeto)
+        public async Task<ActionResult<Projeto>> PostProjeto(Projeto projeto)
         {
-            if (novoProjeto == null || !ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
-            novoProjeto.Id = ProjetosStore.GerarProximoId();
-            ProjetosStore.Projetos.Add(novoProjeto);
+            _context.Projetos.Add(projeto);
+            await _context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetPorId), new { id = novoProjeto.Id }, novoProjeto);
+            return CreatedAtAction(nameof(GetProjeto), new { id = projeto.Id }, projeto);
         }
 
-       [HttpPut("{id}")]
-        public IActionResult Atualizar(int id, [FromBody] Projeto projetoAtualizado)
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutProjeto(int id, Projeto projeto)
         {
-            if (projetoAtualizado == null || !ModelState.IsValid)
+            if (id != projeto.Id)
+            {
+                return BadRequest();
+            }
+
+            if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
-            Projeto? existente = null;
+            _context.Entry(projeto).State = EntityState.Modified;
 
-            foreach (var projeto in ProjetosStore.Projetos)
+            try
             {
-                if (projeto.Id == id)
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!await ProjetoExistsAsync(id))
                 {
-                    existente = projeto;
-                    break;
+                    return NotFound();
                 }
-            }
 
-            if (existente == null)
-            {
-                return NotFound();
+                throw;
             }
-
-            existente.Titulo = projetoAtualizado.Titulo;
-            existente.Descricao = projetoAtualizado.Descricao;
-            existente.Tecnologia = projetoAtualizado.Tecnologia;
 
             return NoContent();
         }
 
         [HttpDelete("{id}")]
-        public IActionResult Apagar(int id)
+        public async Task<IActionResult> DeleteProjeto(int id)
         {
-            Projeto? existente = null;
-
-            foreach (var projeto in ProjetosStore.Projetos)
-            {
-                if (projeto.Id == id)
-                {
-                    existente = projeto;
-                    break;
-                }
-            }
-
-            if (existente == null)
+            var projeto = await _context.Projetos.FindAsync(id);
+            if (projeto == null)
             {
                 return NotFound();
             }
 
-            ProjetosStore.Projetos.Remove(existente);
+            _context.Projetos.Remove(projeto);
+            await _context.SaveChangesAsync();
 
             return NoContent();
+        }
+
+        private async Task<bool> ProjetoExistsAsync(int id)
+        {
+            return await _context.Projetos.AnyAsync(e => e.Id == id);
         }
     }
 }
