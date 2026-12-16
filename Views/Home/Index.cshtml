@@ -6,7 +6,11 @@
     <div class="container-fluid py-5">
         <h1 id="main-heading" class="display-5 fw-bold">Bem-vindo ao meu Portfólio!</h1>
         <p class="col-md-8 fs-4">Olá! Sou um entusiasta de desenvolvimento web em formação. Aqui podes conhecer um pouco mais sobre o meu trabalho, projetos e competências técnicas.</p>
-        <a class="btn btn-primary btn-lg" asp-controller="Home" asp-action="Projetos" role="button">Ver Projetos</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary btn-lg" asp-controller="Home" asp-action="Projetos" role="button">Ver Projetos</a>
+            <a class="btn btn-outline-primary btn-lg" asp-area="Identity" asp-page="/Account/Login" role="button">Login</a>
+            <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Register" role="button">Registo</a>
+        </div>
     </div>
 </section>
 
