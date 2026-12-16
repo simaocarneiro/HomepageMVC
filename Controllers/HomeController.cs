@@ -87,7 +87,7 @@ namespace HomePageMVC.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = "PodeEditarProjetos")]
         public async Task<IActionResult> Editar(int id)
         {
             var projetoExistente = await _context.Projetos
@@ -103,7 +103,7 @@ namespace HomePageMVC.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = "PodeEditarProjetos")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Editar(Projeto projetoEditado)
         {
