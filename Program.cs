@@ -22,6 +22,12 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 .AddDefaultTokenProviders()
 .AddDefaultUI();
 
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("PodeEditarProjetos", policy =>
+        policy.RequireRole("Admin", "User"));
+});
+
 builder.Services.AddHttpClient();
 
 var app = builder.Build();
