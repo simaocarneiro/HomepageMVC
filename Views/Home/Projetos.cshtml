@@ -1,8 +1,12 @@
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @model HomePageMVC.Models.ProjetosPerfilViewModel
 
 @{
     ViewData["Title"] = "Projetos e Perfil";
     var termoAtual = ViewData["TermoPesquisa"] as string;
+    var podeEditar = (await AuthorizationService.AuthorizeAsync(User, "PodeEditarProjetos")).Succeeded;
+    var podeGerirTudo = User.IsInRole("Admin");
 }
 
 <div class="container py-4">
@@ -36,7 +40,7 @@
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="mb-0">Meus Projetos</h1>
-        @if (User.IsInRole("Admin"))
+        @if (podeGerirTudo)
         {
             <a asp-controller="Home" asp-action="Criar" class="btn btn-success">+ Novo Projeto</a>
         }
@@ -90,11 +94,17 @@
                             <p class="card-text mb-3">@projeto.Descricao</p>
                             <span class="badge bg-primary align-self-start mb-4">@projeto.Tecnologia</span>
 
-                            @if (User.IsInRole("Admin"))
+                            @if (podeEditar || podeGerirTudo)
                             {
                                 <div class="mt-auto pt-3 border-top d-flex gap-2">
-                                    <a asp-controller="Home" asp-action="Editar" asp-route-id="@projeto.Id" class="btn btn-sm btn-outline-primary">Editar</a>
-                                    <a asp-controller="Home" asp-action="Apagar" asp-route-id="@projeto.Id" class="btn btn-sm btn-outline-danger">Apagar</a>
+                                    @if (podeEditar)
+                                    {
+                                        <a asp-controller="Home" asp-action="Editar" asp-route-id="@projeto.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                                    }
+                                    @if (podeGerirTudo)
+                                    {
+                                        <a asp-controller="Home" asp-action="Apagar" asp-route-id="@projeto.Id" class="btn btn-sm btn-outline-danger">Apagar</a>
+                                    }
                                 </div>
                             }
                         </div>
