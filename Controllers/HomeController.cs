@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using HomePageMVC.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using HomePageMVC.Data;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +28,7 @@ namespace HomePageMVC.Controllers
             return View();
         }
 
+        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> Projetos(string? termo)
         {
             var perfil = new Perfil
@@ -62,12 +64,14 @@ namespace HomePageMVC.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public IActionResult Criar()
         {
             return View(new Projeto());
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Criar(Projeto novoProjeto)
         {
@@ -83,6 +87,7 @@ namespace HomePageMVC.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Editar(int id)
         {
             var projetoExistente = await _context.Projetos
@@ -98,6 +103,7 @@ namespace HomePageMVC.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Editar(Projeto projetoEditado)
         {
@@ -124,6 +130,7 @@ namespace HomePageMVC.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Apagar(int id)
         {
             var projetoExistente = await _context.Projetos
@@ -139,6 +146,7 @@ namespace HomePageMVC.Controllers
         }
 
         [HttpPost, ActionName("Apagar")]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ConfirmarApagar(int id)
         {
@@ -147,8 +155,8 @@ namespace HomePageMVC.Controllers
 
             if (projetoParaRemover != null)
             {
-               _context.Projetos.Remove(projetoParaRemover);
-               await _context.SaveChangesAsync();
+                _context.Projetos.Remove(projetoParaRemover);
+                await _context.SaveChangesAsync();
             }
 
             return RedirectToAction(nameof(Projetos));
